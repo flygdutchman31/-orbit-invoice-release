@@ -1,0 +1,21 @@
+{
+  "name": "orbit-invoice",
+  "version": "6.0.0",
+  "description": "Stellar Testnet invoice reconciliation prototype",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node scripts/seed-demo.mjs",
+    "start": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "private": true
+}
