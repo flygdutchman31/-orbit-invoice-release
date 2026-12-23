@@ -119,7 +119,7 @@ function nav() {
   $('.top').innerHTML =
     `<button class="brand-button" data-act="overview" aria-label="Orbit Invoice overview">${brand}</button>
  <nav aria-label="Main">${screens.slice(0, 2).map(link).join('')}<button class="fab" data-act="new" aria-label="Create invoice">${icon('plus', 26)}</button>${screens.slice(2).map(link).join('')}</nav>
- <div class="row">${network}${v.square('help', 'help', 'Guide and video')}</div>`;
+ <div class="row top-end">${network}${v.square('help', 'help', 'Guide and video')}<span class="workspace-note">Test environment<br>Local workspace</span></div>`;
 }
 function countUp() {
   const el = $('#received');
