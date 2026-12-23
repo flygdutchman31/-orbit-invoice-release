@@ -1,5 +1,5 @@
 import { invoice, verify, discover, units, hashPattern, canAutoScan, validAddress } from './ledger.mjs';
-import { item, readBook, fresh, storeKey, summary, activity, applyScan, csv } from './book.mjs';
+import { item, readBook, fresh, storeKey, summary, activity, applyScan, csv, transferCsv } from './book.mjs';
 import { checkDemo } from './evidence.mjs';
 import {
   $,
@@ -174,7 +174,9 @@ function filter() {
       rows,
     ).filter(
       (p) =>
-        matches(p.q, p.hash) && (opt === 'All transfers' || (opt === 'Matched' ? !p.reason : p.reason)),
+        (p.reason
+          ? [p.q.invoice.dest, p.reason, p.hash].join(' ').toLowerCase().includes(keyword)
+          : matches(p.q, p.hash)) && (opt === 'All transfers' || (opt === 'Matched' ? !p.reason : p.reason)),
     );
     $('#matches').innerHTML =
       v.paymentRows(result.slice(0, limit), rows) +
@@ -184,7 +186,8 @@ function filter() {
     result.length +
     ' ' +
     (result.length === 1 ? 'result' : 'results') +
-    (page === 'activity' ? ' · Active invoices only' : '');
+    (page === 'activity' ? ' · CSV includes all filtered transfers from active invoices' : '');
+  return result;
 }
 let limit = 50;
 let clipURL = null,
@@ -509,12 +512,14 @@ async function audit() {
       );
   }
 }
-function exportRows() {
-  const rows = all();
-  if (!rows.length) return notify('No invoices to export yet.');
+function exportRows(transfers = false) {
+  const rows = transfers ? filter() : all();
+  if (!rows.length) return notify(transfers ? 'No matching transfers to export.' : 'No invoices to export yet.');
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([csv(rows)], { type: 'text/csv;charset=utf-8' }));
-  link.download = demo ? 'orbit-demo-testnet.csv' : 'orbit-invoices-testnet.csv';
+  link.href = URL.createObjectURL(new Blob([transfers ? transferCsv(rows) : csv(rows)], { type: 'text/csv;charset=utf-8' }));
+  link.download = transfers
+    ? (demo ? 'orbit-demo-transfers-testnet.csv' : 'orbit-transfers-testnet.csv')
+    : demo ? 'orbit-demo-testnet.csv' : 'orbit-invoices-testnet.csv';
   document.body.append(link);
   link.click();
   link.remove();
@@ -682,6 +687,9 @@ document.addEventListener('click', async (e) => {
       break;
     case 'scan':
       scan(q);
+      break;
+    case 'transfers':
+      exportRows(true);
       break;
     case 'export':
       exportRows();

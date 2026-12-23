@@ -11,7 +11,7 @@ import {
   sharePayload,
   reconcile,
 } from '../dist/ledger.mjs';
-import { item, readBook, applyScan, totals, activity, csv } from '../dist/book.mjs';
+import { item, readBook, applyScan, totals, activity, csv, transferCsv } from '../dist/book.mjs';
 const inv = invoice(sample.invoice),
   op = records[2];
 const receipt = { amount: '0.4', hash: op.transaction_hash };
@@ -149,4 +149,21 @@ test('CSV exports only matched hashes and escapes names and quotes', () => {
 test('a truncated account page keeps the result incomplete', async () => {
   const data = await discover(inv, [], history([records[0]]), { limit: 1, maxPages: 1 });
   assert.equal(data.complete, false);
+});
+
+test('review report has one proof and no inferred order, even across repeated scans', () => {
+  const q = { ...row, review: [exception] };
+  const report = transferCsv(activity([q, q]));
+  assert.equal(report.trim().split('\r\n').length, 2);
+  assert.ok(report.includes('"' + inv.dest + '","","","' + exception.hash + '"'));
+  assert.ok(report.includes(exception.hash + '/operations'));
+  assert.ok(!report.includes(inv.memo));
+});
+
+test('matched report carries the memo, exact amount and spreadsheet-safe label', () => {
+  const q = { ...row, invoice: { ...inv, label: '=1+2' }, receipts: [receipt] };
+  const report = transferCsv(activity([q]));
+  assert.ok(report.includes('"' + inv.memo + '"'));
+  assert.ok(report.includes('"0.4"'));
+  assert.ok(report.includes("'=1+2"));
 });

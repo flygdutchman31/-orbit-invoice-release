@@ -146,10 +146,11 @@ export function listView(page, demo) {
         ? act('exit', 'Exit demo', 'close')
         : inv
           ? '<span class="desk">' + create + '</span>'
-          : '') + (inv ? act('export', 'Export CSV', 'download', 'btn export') : ''),
+          : '') + act(inv ? 'export' : 'transfers', 'Export CSV', 'download', 'btn export',
+            inv ? 'aria-label="Export all invoices as CSV"' : 'aria-label="Export filtered transfers as CSV"'),
       demo,
     ) +
-    `<section class="card table"><div class="filters"><label class="finder">${icon('search')}<input type="search" placeholder="${inv ? 'Search name or memo' : 'Search name, memo or hash'}" aria-label="Search" id="query"></label><select id="filter" aria-label="Filter">${opt.map((x) => '<option>' + x + '</option>').join('')}</select></div><div id="matches"></div></section><p class="muted" id="count"></p>`
+    `<section class="card table"><div class="filters"><label class="finder">${icon('search')}<input type="search" placeholder="${inv ? 'Search name or memo' : 'Search account, reason or hash'}" aria-label="Search" id="query"></label><select id="filter" aria-label="Filter">${opt.map((x) => '<option>' + x + '</option>').join('')}</select></div><div id="matches"></div></section><p class="muted" id="count"></p>`
   );
 }
 export function settings(b) {

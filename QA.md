@@ -1,6 +1,6 @@
 # V6 checks
 
-- Run `node --test` with Node 24. The 24 offline tests cover payment validation, address checksums, self-transfers, missing and mismatched memos, duplicate hashes, overpayments, scan limits, buyer links, read failures, integer precision, migration and CSV output.
+- Run `node --test` with Node 24. The 26 offline tests cover payment validation, address checksums, self-transfers, missing and mismatched memos, duplicate hashes, overpayments, scan limits, buyer links, read failures, integer precision, migration and CSV output.
 - Run `node scripts/check.mjs` for the live three-receipt check. This is independent of the offline examples and does not send tokens.
 - Optional smoke test with Python 3, the Playwright package, Chromium and Node 24 installed. Run `python3 scripts/browser-qa.py`. Set CHROMIUM_PATH if using an existing Chromium executable. This test intercepts Horizon calls inside a disposable browser context and serves the original sample's public fields. No such intercept exists in the app.
 

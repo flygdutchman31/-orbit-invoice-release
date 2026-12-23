@@ -4,6 +4,10 @@
 
 [Watch the 42-second demo](dist/media/orbit-v6.mp4) · [Project description](SUBMISSION.md) · [ISC license](LICENSE)
 
+## Verify the result in under a minute
+
+Run the app below and select **Try live demo**. After all three steps, open **Activity → Needs review → Export CSV**. The one review row shows 0.2 test XLM, its receiving account and the public operations link. Its invoice and memo fields stay blank. Switch to **Matched** and export again for the two payments totaling 1.2 test XLM. No wallet or payment is needed.
+
 ## Run locally
 
 Use a recent browser and Python 3. No wallet, API key, SDK installation or build step is required for the web app. Run from the repository root.
@@ -27,7 +31,7 @@ Open http://127.0.0.1:4173/ in a browser with internet access. For static hostin
 
 - **Overview** shows the totals of active invoices. An unmatched transfer is excluded from received XLM. A payment above the invoice amount is disclosed separately in the invoice.
 - **Invoices** supports search, status filters, CSV export and reversible archiving. Export includes archived rows. The current workspace determines whether the export contains demo or seller data.
-- **Activity** lists matched and unassigned transfers for active invoices. A transfer seen in multiple scans of one account is listed once.
+- **Activity** lists matched and unassigned transfers for active invoices. A transfer seen in multiple scans of one account is listed once. Export CSV includes every filtered result, even beyond the first 50 rows. Find unassigned transfers by receiving account, reason or transaction hash. Searching by invoice label or memo only returns matched transfers.
 - **Settings** stores an optional default public address, the automatic check preference and reduced motion. The browser also honors the system motion preference.
 
 Browser storage is scoped to the origin. V6 imports valid V5 records on the same origin, skips the legacy demo and leaves the old storage key intact. Keep the same protocol, host and port to see existing data. An address that fails the Stellar checksum is skipped on migration. CSV is a report, not a restorable backup.
@@ -44,7 +48,7 @@ The December 20, 2026 UTC example uses classic Stellar payments. No contract is 
 
 ## Reproduce the checks
 
-With Node 24, run `node --test` for 24 offline tests and `node scripts/check.mjs` for independent live verification. On a managed network that requires an environment proxy, use `NODE_USE_ENV_PROXY=1 node scripts/check.mjs`. A live failure exits with a nonzero status. Offline tests replay selected fields in scripts/sample.mjs and never supply the web app with a balance.
+With Node 24, run `node --test` for 26 offline tests and `node scripts/check.mjs` for independent live verification. On a managed network that requires an environment proxy, use `NODE_USE_ENV_PROXY=1 node scripts/check.mjs`. A live failure exits with a nonzero status. Offline tests replay selected fields in scripts/sample.mjs and never supply the web app with a balance.
 
 Testnet history can reset. If receipts expire, run `npm ci`, then `npm run demo`, then `node scripts/seed-review.mjs` and finally `node scripts/check.mjs`. Only this optional regeneration path uses the Stellar SDK, Friendbot and ephemeral keys. It sends test tokens and replaces dist/demo.json. Reload in a fresh browser profile. New transactions have different hashes, so update the evidence links and any recordings before releasing a regenerated demo.
 

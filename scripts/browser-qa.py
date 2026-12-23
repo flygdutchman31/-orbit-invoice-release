@@ -78,6 +78,20 @@ def run():
             assert page.inner_text("#received") == expected
         assert page.locator(".payment.review").count() == 1
         layout()
+        click("activity")
+        layout()
+        page.select_option("#filter", label="Needs review")
+        page.fill("#query", "no invoice memo")
+        with page.expect_download() as report:
+            click("transfers")
+        lines = report.value.path().read_text().splitlines()
+        assert len(lines) == 2 and sample["reviewHash"] in lines[1]
+        assert sample["invoice"]["memo"] not in lines[1]
+        page.fill("#query", sample["invoice"]["memo"])
+        assert page.locator(".payment.review").count() == 0
+        page.select_option("#filter", label="Matched")
+        assert page.locator(".payment").count() == 2
+        click("overview")
         click("audit")
         page.wait_for_selector(".audit-row")
         assert page.locator(".audit-row").count() == 3

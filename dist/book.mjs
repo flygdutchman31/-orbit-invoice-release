@@ -138,6 +138,23 @@ export function csv(records) {
       q.archived ? 'Yes' : 'No',
     ]);
   }
+  return encodeCsv(rows);
+}
+
+// A review row belongs to a receiving account, never to the order that found it.
+export function transferCsv(payments) {
+  return encodeCsv([
+    ['status', 'reason', 'received_utc', 'amount_test_xlm', 'receiving_account',
+      'matched_invoice', 'matched_memo', 'transaction_hash', 'operations_url'],
+    ...payments.map(({ q: { invoice }, reason, at, amount, hash }) => [
+      reason ? 'Needs review' : 'Matched', reason || '', at || '', amount, invoice.dest,
+      reason ? '' : invoice.label, reason ? '' : invoice.memo, hash,
+      'https://horizon-testnet.stellar.org/transactions/' + hash + '/operations',
+    ]),
+  ]);
+}
+
+function encodeCsv(rows) {
   const cells = (x) => {
     x = String(x);
     if (/^\s*[=+\-@]/.test(x)) x = "'" + x;

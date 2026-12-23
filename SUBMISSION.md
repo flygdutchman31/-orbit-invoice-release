@@ -18,11 +18,11 @@ Stellar Testnet, Horizon, native XLM payments, text memos, JavaScript modules, B
 
 **Judge walkthrough**
 
-Run the static site as described in README.md. Select “Try live demo” and follow the coffee order from unpaid to partial to paid. Open the unmatched 0.20 XLM transfer and check the missing memo. Select “Check all 3 receipts” to review the public operations. A 42-second video is available in the guide. No wallet is needed for the demo.
+From the repository root, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist` and open http://127.0.0.1:4173/. Select “Try live demo” and follow the coffee order from unpaid to partial to paid. Open the unmatched 0.20 XLM transfer and check the missing memo. In Activity, filter by “Needs review” and export the CSV. The extra transfer has a proof link and no assigned order. Switch to “Matched” to export the two payments. Return to Overview and select “Check all 3 receipts” to review the public operations. A 42-second video is available in the guide. No wallet is needed for the demo.
 
 **Demo notes**
 
-The video first shows how to create and share a fresh invoice. At 0:18 it switches to a separate historical order. The replay uses real Testnet transfers. The live app fetches its data from Horizon. The video uses screen captures with recorded Horizon responses, on-screen tap indicators and original instrumental audio.
+The video predates the filtered Activity export. It first shows how to create and share a fresh invoice. At 0:18 it switches to a separate historical order. The replay uses real Testnet transfers. The live app fetches its data from Horizon. The video uses screen captures with recorded Horizon responses, on-screen tap indicators and original instrumental audio.
 
 **Scope and next step**
 
