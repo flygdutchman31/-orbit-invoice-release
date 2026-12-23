@@ -17,14 +17,21 @@ export function heading(title, buttons = '', demo = false) {
 }
 export function hero(rows, all) {
   const t = totals(rows, all);
-  return `<section class="dashboard-metrics" aria-label="Invoice totals">
-    <div class="metric-card metric-primary"><div class="metric-label">${icon('wallet', 18)}Total received</div><div class="figure ${dec(t.received).length > 6 ? 'long' : ''}"><span id="received" data-total="${t.received}">${dec(t.received)}</span> <small>XLM</small></div><span class="metric-foot">Matched Stellar payments</span></div>
-    ${[
-      ['Invoiced', t.invoiced, 'file', 'Total active invoices'],
-      ['Outstanding', t.due, 'clock', 'Remaining balance'],
-      ['In review', t.review, 'alert', 'Unassigned transfers'],
-    ].map(([name,n,ic,description],j)=>`<div class="metric-card metric-${j}"><div class="metric-label">${icon(ic,18)}${name}</div><strong class="metric-value ${dec(n).length > 10 ? 'long' : ''}">${amount(n)}</strong><span class="metric-foot">${description}</span></div>`).join('')}
-  </section>`;
+  return `<section class="hero card">
+  <div class="art"><img src="planet.svg" alt="" width="476" height="290"></div>
+  <div class="metric"><div class="row caption">${icon('wallet', 19)}Total received</div>
+  <div class="figure ${dec(t.received).length > 6 ? 'long' : ''}"><span id="received" data-total="${t.received}">${dec(t.received)}</span> <small>XLM</small></div></div>
+  <div class="metrics">${[
+    ['Invoiced', t.invoiced],
+    ['Outstanding', t.due],
+    ['In review', t.review],
+  ]
+    .map(
+      ([name, n], j) =>
+        `<div><span class="muted"><i class="dot d${j}"></i>${name}</span><strong class="${dec(n).length > 10 ? 'tiny' : ''}">${amount(n)}</strong></div>`,
+    )
+    .join('')}</div>
+ </section>`;
 }
 export function bar(row) {
   const s = summary(row),
@@ -33,7 +40,7 @@ export function bar(row) {
   return `<div class="progress"><div class="row split"><span>${amount(s.paid)} received</span><span>${amount(s.due)} due</span></div><div class="track" role="progressbar" aria-label="Received" aria-valuenow="${pc}"><div style="--pct:${pc}%"></div></div></div>`;
 }
 export function intro() {
-  return `<section class="card starter onboarding"><span class="onboarding-label">GET STARTED</span><h2>See how payments match</h2><p>Walk through a real Testnet order in under a minute, no wallet required.</p><div class="onboarding-flow"><div><span>01</span><strong>Issue</strong><small>Create the invoice</small></div><div><span>02</span><strong>Match</strong><small>Check transfers</small></div><div><span>03</span><strong>Review</strong><small>Resolve exceptions</small></div></div><button class="onboarding-video" data-act="watch" aria-label="Watch video"><img src="media/cover.webp" alt="" loading="lazy" decoding="async"><span>${icon('play', 20)} Product walkthrough <small>42 sec</small></span></button><div class="actions">${act('demo', 'Try live demo', 'play', 'btn primary')}${act('help', 'How it works', 'help', 'btn')}</div></section>`;
+  return `<section class="card starter"><div class="eyebrow">${icon('star', 16)} Start here</div><h2>See how payments match</h2><p>Follow a 1.2 XLM order from partial payment to paid, then see why a transfer without a memo needs review.</p><div class="row">${act('demo', 'Try live demo', 'play', 'btn primary')}${watch}${act('help', 'How it works', 'help', 'text-btn')}</div></section>`;
 }
 export const demoText = [
   'The order is ready. Check the first transfer.',
@@ -119,11 +126,11 @@ export function overview(all, selected, demo) {
   );
   return (
     head +
-    `<p class="workspace-summary">Track incoming Stellar Testnet payments from invoice to settlement.</p>${hero(rows, all)}<div class="board overview-grid">
- ${selected ? focus(selected, demo) : intro()}
- <div class="overview-tables"><section class="card table overview-invoices"><div class="row split title"><h2>Recent invoices</h2>${go('invoices', 'View all')}</div>${invoiceRows(rows.slice(0, 4), all, true)}
+    `<div class="board">
+ ${hero(rows, all)}${selected ? focus(selected, demo) : intro()}
+ <section class="card table"><div class="row split title"><h2>Recent invoices</h2>${go('invoices', 'View all')}</div>${invoiceRows(rows.slice(0, 4), all, true)}
  ${demo ? `<div class="sample-tools"><p class="muted">Demo only · Your saved invoices stay separate.</p><div class="actions">${act('audit', 'Check all 3 receipts', 'shield', 'text-btn')}${watch}</div></div>` : ''}</section>
- <section class="card table overview-activity"><div class="row split title"><h2>Recent activity</h2>${go('activity', 'View all')}</div>${paymentRows(payments.slice(0, 4), all, true)}</section></div>
+ <section class="card table"><div class="row split title"><h2>Recent activity</h2>${go('activity', 'View all')}</div>${paymentRows(payments.slice(0, 4), all, true)}</section>
  </div>`
   );
 }
