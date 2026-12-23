@@ -14,3 +14,10 @@
 ## Before a public release
 
 Use a reachable HTTPS origin when sharing buyer links across devices. Verify the three live hashes again after any Testnet reset. Confirm that the public build URL serves the buyer page and ES modules. The package contains no account credentials or deployed service configuration.
+
+## Public release verification — 24 December 2026
+
+- Production: https://orbit-invoice-release.vercel.app/. The app opened successfully using the original dark planet layout. Vercel publishes the contents of `dist`.
+- The 26 offline tests were rerun after guide and sound changes. A live browser run independently matched the 0.40 and 0.80 Testnet XLM transactions, excluded the 0.20 transfer with no memo, and verified the review filter. The amount now changes directly to its exact value rather than interpolating money amounts.
+- The 42-second video played, all seven chapter buttons were present, and Review sought to 30 seconds. Optional click sounds can be disabled and that preference survived reload.
+- Opening the demo buyer link in a separate browser tab returned Paid in full, 0.00 XLM due and two verified payments totaling 1.20 XLM. No live payment or wallet signature was performed. Physical iPhone verification remains unconfirmed; historical emulated tests apply to the earlier V6 layout.

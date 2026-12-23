@@ -2,11 +2,11 @@
 
 **Which transfer belongs to which order?** A small seller receives 1.4 test XLM for what looks like a 1.2 XLM coffee order. Two transfers carry the order memo. The third has no memo. Orbit marks the invoice paid and puts the extra transfer in a review queue without attributing it to the buyer.
 
-[Watch the 42-second demo](dist/media/orbit-v6.mp4) · [Project description](SUBMISSION.md) · [ISC license](LICENSE)
+[Open live app](https://orbit-invoice-release.vercel.app/) · [Watch the 42-second demo](https://orbit-invoice-release.vercel.app/media/orbit-v6.mp4) · [Project description](SUBMISSION.md) · [ISC license](LICENSE)
 
 ## Verify the result in under a minute
 
-Run the app below and select **Try live demo**. After all three steps, open **Activity → Needs review → Export CSV**. The one review row shows 0.2 test XLM, its receiving account and the public operations link. Its invoice and memo fields stay blank. Switch to **Matched** and export again for the two payments totaling 1.2 test XLM. No wallet or payment is needed.
+Open the [live app](https://orbit-invoice-release.vercel.app/) and select **Try live demo**. After all three steps, open **Activity → Needs review → Export CSV**. The one review row shows 0.2 test XLM, its receiving account and the public operations link. Its invoice and memo fields stay blank. Switch to **Matched** and export again for the two payments totaling 1.2 test XLM. No wallet or payment is needed.
 
 ## Run locally
 
@@ -20,11 +20,11 @@ Open http://127.0.0.1:4173/ in a browser with internet access. For static hostin
 
 ## Judge walkthrough
 
-1. Choose **Try live demo**. The coffee order opens in a separate demo workspace. The three steps use historical transactions fetched from Horizon. The checks run automatically unless reduced motion is enabled. To advance manually, choose **? → Load sample step by step**.
+1. Choose **Try live demo**. The coffee order opens in a separate demo workspace. The three steps use historical transactions fetched from Horizon. The checks run automatically unless reduced motion is enabled. To advance manually, choose **How it works → Step by step**.
 2. Verify the first payment. The order shows 0.40 XLM received and 0.80 due. Verify the final payment to see the balance reach zero.
 3. Choose **Find payments**. A third transfer of 0.20 XLM appears in **Activity → Needs review**. The matched total stays at 1.20 XLM. Open the coffee invoice and scan again to check idempotency.
 4. Choose **Check all 3 receipts** from Overview or the help menu. The independent check reads the two transaction proofs and the receiving account history. Each result links to the relevant operations. The demo does not write to the seller ledger.
-5. Select **Exit demo**. Use **Create invoice** or the center + button on mobile. Enter a name, amount and a funded Testnet receiving address. Copy the link, show its QR or open the buyer view. A localhost link works only on the same machine. A second device needs a shared reachable origin.
+5. Select **Exit demo**. Use **Create invoice** or the center + button on mobile. Enter a name, amount and a funded Testnet receiving address. Copy the link, show its QR or open the buyer view. Use the public HTTPS deployment for sharing between devices. Localhost links work only on the same machine.
 6. A buyer can pay with a separate Testnet wallet using the exact text memo. Return to the invoice and select **Find payments** or verify a hash manually. The buyer page computes its own balance each time it opens or regains visibility.
 
 ## Workspace
