@@ -40,7 +40,7 @@ export function bar(row) {
   return `<div class="progress"><div class="row split"><span>${amount(s.paid)} received</span><span>${amount(s.due)} due</span></div><div class="track" role="progressbar" aria-label="Received" aria-valuenow="${pc}"><div style="--pct:${pc}%"></div></div></div>`;
 }
 export function intro() {
-  return `<section class="card starter"><div class="eyebrow">${icon('star', 16)} Guided demo</div><h2>See how payments match</h2><p>Follow a 1.2 XLM coffee order through two payments and one missing memo.</p><div class="row">${act('demo', 'Try live demo', 'play', 'btn primary')}${watch}</div></section>`;
+  return `<section class="card starter"><div class="eyebrow">${icon('star', 16)} Start here</div><h2>See how payments match</h2><p>Follow a 1.2 XLM order from partial payment to paid, then see why a transfer without a memo needs review.</p><div class="row">${act('demo', 'Try live demo', 'play', 'btn primary')}${watch}${act('help', 'How it works', 'help', 'text-btn')}</div></section>`;
 }
 export const demoText = [
   'The order is ready. Check the first transfer.',
@@ -121,7 +121,7 @@ export function overview(all, selected, demo) {
     'Overview',
     demo
       ? act('exit', 'Exit demo', 'close')
-      : `${rows.length ? tryDemo : watch}<span class="desk">${create}</span>`,
+      : `${rows.length ? tryDemo : watch}${rows.length ? act('help', 'How it works', 'help', 'text-btn') : ''}<span class="desk">${create}</span>`,
     demo,
   );
   return (
@@ -153,7 +153,7 @@ export function listView(page, demo) {
     `<section class="card table"><div class="filters"><label class="finder">${icon('search')}<input type="search" placeholder="${inv ? 'Search name or memo' : 'Search account, reason or hash'}" aria-label="Search" id="query"></label><select id="filter" aria-label="Filter">${opt.map((x) => '<option>' + x + '</option>').join('')}</select></div><div id="matches"></div></section><p class="muted" id="count"></p>`
   );
 }
-export function settings(b) {
+export function settings(b, soundEnabled = true) {
   const toggle = (id, title, note, checked) =>
     `<label class="pref"><span>${title}<span class="muted">${note}</span></span><input type="checkbox" role="switch" id="${id}" ${checked ? 'checked' : ''}></label>`;
   return (
@@ -161,6 +161,7 @@ export function settings(b) {
     `<div class="board"><section class="card prefs"><h2>Preferences</h2>
  ${toggle('auto', 'Automatic checks', 'Scan the selected unpaid invoice every 20 seconds while this tab is visible.', b.auto)}
  ${toggle('reduced', 'Reduce motion', 'Keep transitions and the orbit still. Your system setting also applies.', b.reduced)}
+ ${toggle('ui-sounds', 'Interaction sounds', 'Quiet click tones. Turn off for silent use.', soundEnabled)}
  <form id="account"><label>Default receiving account<input name="dest" maxlength="56" spellcheck="false" autocomplete="off" placeholder="G… public address" value="${esc(b.account)}"></label>
  <p class="muted">Optional. Clear the field and save to remove the default.</p><p class="bad" role="alert"></p><button class="btn">Save address</button></form></section>
  <div class="stack"><section class="card prefs"><h2>Invoice data</h2><p>${b.records.length} saved in this browser, including archived invoices. Clearing site data removes them.</p>${act('export', 'Export CSV', 'download', 'btn', b.records.length ? '' : 'disabled')}</section>
@@ -207,22 +208,14 @@ export function proof(p) {
  <div class="actions">${external(p.hash)}${act('detail', p.reason ? 'View scanned invoice' : 'View invoice', 'file', 'text-btn')}</div>`;
 }
 export function guide() {
-  return `<div class="stack">${tryDemo}${act('manual', 'Load sample step by step', 'coffee')}${watch}${act('audit', 'Check all 3 receipts', 'shield')}</div>
- <h3>How it works</h3>${[
-   ['Create', 'Enter an order name, amount and Testnet address.'],
-   ['Share', 'Send the buyer link or QR. The buyer must use the exact text memo in a Testnet wallet.'],
-   [
-     'Match',
-     'Find payments or paste a transaction hash. Each transaction counts once per receiving account.',
-   ],
-   [
-     'Review',
-     'Open Activity to inspect transfers without a matching memo. They stay out of invoice totals.',
-   ],
- ]
-   .map(([n, t]) => `<details class="manual"><summary>${n}</summary><p>${t}</p></details>`)
-   .join('')}
- <p class="muted">Live demo replays historical Testnet payments. It never sends money. The buyer page always reads current history, even during a step-by-step replay.</p>`;
+  const step = (n, title, body) => `<li class="guide-step"><span class="guide-number">${n}</span><div><strong>${title}</strong><p>${body}</p></div></li>`;
+  return `<section class="guide-block"><div class="eyebrow">Quick start · No wallet required</div><h3>Try the judge walkthrough</h3><p>Follow one 1.20 XLM coffee invoice through three verified historical Stellar Testnet transfers. Your own invoices stay separate.</p>
+ <ol class="guide-steps">${step(1, 'Start the live demo', 'The sample invoice begins unpaid.')}${step(2, 'Watch partial become paid', '0.40 XLM arrives first; another 0.80 XLM clears the remaining balance.')}${step(3, 'Inspect the exception', 'The separate 0.20 XLM transfer has no memo. It appears in Activity → Needs review, not in invoice revenue.')}</ol>
+ <div class="actions">${act('demo', 'Try live demo', 'play', 'btn primary')}${act('manual', 'Step by step', 'coffee')}${act('audit', 'Check all 3 receipts', 'shield')}</div></section>
+ <section class="guide-block"><div class="eyebrow">Product walkthrough</div><h3>Watch the 42-second demo</h3><button class="guide-preview" data-act="watch" aria-label="Play the 42-second Orbit Invoice walkthrough"><img src="media/cover.webp" alt="" loading="lazy" decoding="async"><span>${icon('play', 24)} Watch video</span></button><p class="muted">Seven chapters, captions and playback controls. The video loads only when you open it.</p></section>
+ <section class="guide-block"><div class="eyebrow">Seller workflow</div><h3>Create, share and reconcile</h3>
+ <ol class="guide-steps">${step(1,'Create an invoice','Choose Create invoice, enter an order name, amount in test XLM and a funded Stellar Testnet public receiving address.')}${step(2,'Share the invoice','Open the invoice and choose Share invoice. Copy the buyer link or QR. Confirm the receiving address separately.')}${step(3,'Buyer pays in Testnet','The buyer opens the link and sends test XLM with the exact text memo in their own wallet. Orbit never signs or sends funds.')}${step(4,'Find payments','Open the invoice and choose Find payments, or verify a transaction hash. The balance updates for matching transfers and counts each operation only once.')}${step(5,'Review and export','Open Activity → Needs review for unmatched transfers. Contact the sender to confirm the order; do not count it as paid. Export CSV to keep a report.')}</ol></section>
+ <section class="guide-block"><h3>What to know</h3><p>Stellar Testnet only. No real funds. Automatic checks work while the browser tab is visible. Data stays on this browser and CSV is a report, not a restorable backup. If an older transaction is outside the scan range, verify its hash.</p><p class="muted">The live demo reads historical Testnet transactions; no payment is sent. The buyer page reads current history. If the Testnet resets, historical receipts may no longer be available.</p></section>`;
 }
 export function video() {
   return `<video controls playsinline preload="metadata" poster="media/cover.webp" src="media/orbit-v6.mp4" aria-label="Orbit Invoice walkthrough"></video>

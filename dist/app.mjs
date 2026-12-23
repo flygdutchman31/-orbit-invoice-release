@@ -18,6 +18,40 @@ import {
 } from './ui.mjs';
 import * as v from './views.mjs';
 
+
+// Optional, local-only interaction audio. No audio starts without a user click.
+const soundKey = 'orbit.ui.sound.v1';
+let soundEnabled = true;
+let audioContext;
+try { soundEnabled = localStorage.getItem(soundKey) !== 'off'; } catch {}
+function tapSound(action) {
+  if (!soundEnabled || document.hidden || !['overview','invoices','activity','settings','new','help','demo','manual','advance','share','scan','audit','close'].includes(action)) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try {
+    audioContext ??= new Audio();
+    const ctx = audioContext;
+    const play = () => {
+      if (ctx.state !== 'running' || !soundEnabled || document.hidden) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(action === 'advance' ? 660 : 490, now);
+      osc.frequency.exponentialRampToValueAtTime(action === 'advance' ? 860 : 370, now + .065);
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(.022, now + .008);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + .095);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(now);
+      osc.stop(now + .11);
+    };
+    if (ctx.state === 'suspended') ctx.resume().then(play).catch(() => {});
+    else play();
+  } catch {}
+}
+
 let page = 'overview',
   book = fresh(),
   demo = null,
@@ -88,22 +122,16 @@ function nav() {
  <div class="row">${network}${v.square('help', 'help', 'Guide and video')}</div>`;
 }
 function countUp() {
-  cancelAnimationFrame(counter);
   const el = $('#received');
   if (!el) return;
-  const target = BigInt(el.dataset.total),
-    start = prevAmount;
+  const target = BigInt(el.dataset.total), start = prevAmount;
   prevAmount = target;
-  if (start >= target || reduce() || target - start < 100000n) return;
-  const t = performance.now();
-  function frame(now) {
-    const progress = Math.min(1, Math.max(0, (now - t) / 400));
-    el.textContent = dec(
-      start + ((target - start) * BigInt(Math.round((1 - (1 - progress) ** 3) * 10000))) / 10000n,
-    );
-    if (progress < 1) counter = requestAnimationFrame(frame);
+  // The amount is always exact; animate only opacity, never intermediate money values.
+  el.textContent = dec(target);
+  if (start === target || reduce()) return;
+  if (typeof el.animate === 'function') {
+    el.animate([{ opacity: .84 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
   }
-  counter = requestAnimationFrame(frame);
 }
 function render() {
   const oldBar = $('.focus .track div');
@@ -131,7 +159,7 @@ function render() {
       if (!same || from === end) bar.style.animation = 'none';
     }
     countUp();
-  } else if (page === 'settings') $('#app').innerHTML = v.settings(book);
+  } else if (page === 'settings') $('#app').innerHTML = v.settings(book, soundEnabled);
   else {
     $('#app').innerHTML = v.listView(page, demo);
     if (lastPage === page && oldFilter) {
@@ -592,6 +620,11 @@ document.addEventListener('input', (e) => {
     limit = 50;
     filter();
   }
+  if (e.target.id === 'ui-sounds') {
+    soundEnabled = e.target.checked;
+    try { localStorage.setItem(soundKey, soundEnabled ? 'on' : 'off'); } catch {}
+    if (soundEnabled) tapSound('settings');
+  }
   if (['auto', 'reduced'].includes(e.target.id)) {
     book[e.target.id] = e.target.checked;
     save();
@@ -604,6 +637,7 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled || conflict) return;
   const action = b.dataset.act;
+  if (e.isTrusted) tapSound(action);
   if (b.dataset.copy && current) return copyText(current.invoice[b.dataset.copy]);
   if (screens.includes(action)) return go(action);
   const q = b.closest('dialog') ? current : selected();
