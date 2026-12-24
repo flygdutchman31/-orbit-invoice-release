@@ -160,3 +160,18 @@ test('foreground automatic scan never runs on the guided demo, hidden tab or set
   ])
     assert.equal(canAutoScan({ ...base, ...alt }), false);
 });
+
+test('ledger-second precision accepts valid same-second invoice payments', async () => {
+  const { discover } = await import('../dist/ledger.mjs');
+  const i = invoice({ ...inv, after: '2026-12-20T23:00:00.350Z' });
+  const o = { ...op, created_at: t.created_at, transaction_successful: true, transaction: t, paging_token: '8' };
+  assert.equal(matchPayment(i, t, [o], hash).amount, '0.4');
+  assert.throws(() => matchPayment(i, { ...t, created_at: '2026-12-20T22:59:59Z' }, [o], hash), /predates/);
+  const mock = async (url) => ({
+    ok: true,
+    json: async () => url.includes('/operations') ? { _embedded: { records: [o] } } : t,
+  });
+  const result = await discover(i, [], mock);
+  assert.equal(result.complete, true);
+  assert.equal(result.verified[0].amount, '0.4');
+});

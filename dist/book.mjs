@@ -72,7 +72,17 @@ export function applyScan(row, { verified, review, complete }) {
       row.receipts.push(p);
       old.add(p.hash);
     }
-  row.review = review;
+  // An incomplete scan cannot establish that an older review transfer vanished.
+  // Keep previously observed unresolved entries until a complete scan can replace them.
+  const unresolved = new Map((complete ? [] : row.review).map((p) => [p.hash, p]));
+  for (const p of review) {
+    const previous = unresolved.get(p.hash);
+    unresolved.set(p.hash, previous && units(previous.amount) > units(p.amount)
+      ? { ...p, amount: previous.amount }
+      : p);
+  }
+  for (const p of row.receipts) unresolved.delete(p.hash);
+  row.review = [...unresolved.values()];
   row.checked = new Date().toISOString();
   row.incomplete = !complete;
 }

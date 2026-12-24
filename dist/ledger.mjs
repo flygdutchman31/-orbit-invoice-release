@@ -4,6 +4,8 @@ export const HORIZON = 'https://horizon-testnet.stellar.org';
 export const hashPattern = /^[0-9a-f]{64}$/i;
 export const publicAccount = /^G[A-Z2-7]{55}$/;
 const max = 9223372036854775807n;
+// Stellar ledger close timestamps are second-granular; local invoice dates include milliseconds.
+const ledgerSecond = (t) => Math.floor(Date.parse(t) / 1000);
 export function units(s) {
   if (typeof s !== 'string' || !/^\d{1,12}(?:\.\d{1,7})?$/.test(s))
     throw Error('Use up to 7 decimal places.');
@@ -38,8 +40,8 @@ export function matchPayment(inv, tx, ops, hash) {
     tx.memo !== inv.memo
   )
     throw Error('Transaction failed or its memo does not match.');
-  const submitted = Date.parse(tx.created_at);
-  if (!Number.isFinite(submitted) || submitted < Date.parse(inv.after))
+  const submitted = ledgerSecond(tx.created_at);
+  if (!Number.isFinite(submitted) || submitted < ledgerSecond(inv.after))
     throw Error('Transaction predates this invoice.');
   if (
     ops.some(
@@ -115,7 +117,7 @@ export async function discover(
   fetcher = fetch,
   { limit = 50, maxPages = 4, otherMemos = [] } = {},
 ) {
-  const after = Date.parse(inv.after),
+  const after = ledgerSecond(inv.after),
     prefix = HORIZON + '/accounts/' + inv.dest + '/operations';
   const already = new Set(known.map((x) => x.hash.toLowerCase())),
     found = new Set(),
@@ -135,7 +137,7 @@ export async function discover(
       rows = p._embedded?.records;
     if (!Array.isArray(rows)) throw Error('Could not read the account history.');
     for (const op of rows) {
-      const time = Date.parse(op.created_at);
+      const time = ledgerSecond(op.created_at);
       if (Number.isFinite(time) && time < after) {
         complete = true;
         break;

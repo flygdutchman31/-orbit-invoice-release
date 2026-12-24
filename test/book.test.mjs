@@ -167,3 +167,25 @@ test('matched report carries the memo, exact amount and spreadsheet-safe label',
   assert.ok(report.includes('"0.4"'));
   assert.ok(report.includes("'=1+2"));
 });
+
+test('partial scan retains earlier unresolved transfers and removes reconciled receipts', () => {
+  const q = item(inv);
+  applyScan(q, { verified: [], review: [exception], complete: true });
+  applyScan(q, { verified: [], review: [], complete: false });
+  assert.equal(q.incomplete, true);
+  assert.deepEqual(q.review, [exception]);
+  assert.equal(totals([q]).review, units('0.2'));
+  applyScan(q, { verified: [], review: [{ ...exception, amount: '0.1' }], complete: false });
+  assert.equal(totals([q]).review, units('0.2'));
+  applyScan(q, { verified: [{ hash: exception.hash, amount: exception.amount }], review: [exception], complete: false });
+  assert.equal(q.review.length, 0);
+  assert.equal(totals([q]).review, 0n);
+});
+
+test('complete scan replaces outdated unmatched review entries', () => {
+  const q = item(inv);
+  applyScan(q, { verified: [], review: [exception], complete: true });
+  applyScan(q, { verified: [], review: [], complete: true });
+  assert.equal(q.incomplete, false);
+  assert.equal(q.review.length, 0);
+});

@@ -12,6 +12,12 @@ from playwright.sync_api import sync_playwright
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        for rule in json.loads(Path("vercel.json").read_text())["headers"]:
+            for header in rule["headers"]:
+                self.send_header(header["key"], header["value"])
+        super().end_headers()
+
     def log_message(self, *_):
         pass
 
@@ -56,6 +62,7 @@ def run():
         page.route("**/demo.json", route)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda message: errors.append(message.text) if "Content Security Policy" in message.text and message.type == "error" else None)
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         page.wait_for_selector("main h1")
         page.evaluate("document.fonts.ready")

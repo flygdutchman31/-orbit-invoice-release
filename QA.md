@@ -1,6 +1,6 @@
 # V6 checks
 
-- Run `node --test` with Node 24. The 26 offline tests cover payment validation, address checksums, self-transfers, missing and mismatched memos, duplicate hashes, overpayments, scan limits, buyer links, read failures, integer precision, migration and CSV output.
+- Run `node --test` with Node 24. The 29 offline tests cover payment validation, address checksums, self-transfers, missing and mismatched memos, duplicate hashes, overpayments, scan limits, buyer links, read failures, integer precision, migration, CSV output, retaining unresolved transfers during partial scans and second-granular ledger timestamps.
 - Run `node scripts/check.mjs` for the live three-receipt check. This is independent of the offline examples and does not send tokens.
 - Optional smoke test with Python 3, the Playwright package, Chromium and Node 24 installed. Run `python3 scripts/browser-qa.py`. Set CHROMIUM_PATH if using an existing Chromium executable. This test intercepts Horizon calls inside a disposable browser context and serves the original sample's public fields. No such intercept exists in the app.
 
@@ -13,7 +13,7 @@
 
 ## Before a public release
 
-Use a reachable HTTPS origin when sharing buyer links across devices. Verify the three live hashes again after any Testnet reset. Confirm that the public build URL serves the buyer page and ES modules. The package contains no account credentials or deployed service configuration.
+Use a reachable HTTPS origin when sharing buyer links across devices. Verify the three live hashes again after any Testnet reset. Confirm that the public build URL serves the buyer page and ES modules. The package contains no account credentials or server-side secrets. Vercel security headers are declared in vercel.json.
 
 ## Public release verification — 24 December 2026
 
@@ -21,3 +21,8 @@ Use a reachable HTTPS origin when sharing buyer links across devices. Verify the
 - The 26 offline tests were rerun after guide and sound changes. A live browser run independently matched the 0.40 and 0.80 Testnet XLM transactions, excluded the 0.20 transfer with no memo, and verified the review filter. The amount now changes directly to its exact value rather than interpolating money amounts.
 - The 42-second video played, all seven chapter buttons were present, and Review sought to 30 seconds. Optional click sounds can be disabled and that preference survived reload.
 - Opening the demo buyer link in a separate browser tab returned Paid in full, 0.00 XLM due and two verified payments totaling 1.20 XLM. No live payment or wallet signature was performed. Physical iPhone verification remains unconfirmed; historical emulated tests apply to the earlier V6 layout.
+
+## Reconciliation maintenance — 25 December 2026
+
+- All 29 offline tests passed, including new coverage for retention of unresolved review transfers and ledger-second timestamp matching. The independent live receipt check also returned two matched payments and one excluded missing-memo payment.
+- The Chromium smoke test is configured to serve the same security headers as Vercel; the local Chromium executable and browser download were unavailable in this environment. This is not a claim that a new browser run passed.

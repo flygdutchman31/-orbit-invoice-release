@@ -48,7 +48,7 @@ The December 20, 2026 UTC example uses classic Stellar payments. No contract is 
 
 ## Reproduce the checks
 
-With Node 24, run `node --test` for 26 offline tests and `node scripts/check.mjs` for independent live verification. On a managed network that requires an environment proxy, use `NODE_USE_ENV_PROXY=1 node scripts/check.mjs`. A live failure exits with a nonzero status. Offline tests replay selected fields in scripts/sample.mjs and never supply the web app with a balance.
+With Node 24, run `node --test` for 29 offline tests and `node scripts/check.mjs` for independent live verification. On a managed network that requires an environment proxy, use `NODE_USE_ENV_PROXY=1 node scripts/check.mjs`. A live failure exits with a nonzero status. Offline tests replay selected fields in scripts/sample.mjs and never supply the web app with a balance.
 
 Testnet history can reset. If receipts expire, run `npm ci`, then `npm run demo`, then `node scripts/seed-review.mjs` and finally `node scripts/check.mjs`. Only this optional regeneration path uses the Stellar SDK, Friendbot and ephemeral keys. It sends test tokens and replaces dist/demo.json. Reload in a fresh browser profile. New transactions have different hashes, so update the evidence links and any recordings before releasing a regenerated demo.
 
@@ -61,8 +61,8 @@ Testnet history can reset. If receipts expire, run `npm ci`, then `npm run demo`
 
 ## Assets and verification
 
-The app uses local assets and native ES modules. The QR module loads only when sharing. The smaller 720p cut of the walkthrough loads on demand. See [third-party notices](THIRD_PARTY.md) and the [QA checklist](QA.md).
+The app uses local assets and native ES modules. Vercel response headers restrict resource origins, framing, and unnecessary device permissions. The QR module loads only when sharing. The smaller 720p cut of the walkthrough loads on demand. See [third-party notices](THIRD_PARTY.md) and the [QA checklist](QA.md).
 
 ## Limits
 
-Testnet only. The web app does not sign, custody, refund or move funds. Browser storage is editable and clearing it removes saved invoices. A scan covers at most 200 recent operations and verifies up to 20 new matching transactions. For incomplete scans use individual transaction hashes. The buyer view withholds its balance until the scan is complete. No shared database, exchange-rate conversion, mainnet support or automatic resolution of exceptions is provided.
+Testnet only. The web app does not sign, custody, refund or move funds. Browser storage is editable and clearing it removes saved invoices. A scan covers at most 200 recent operations and verifies up to 20 new matching transactions. Incomplete scans retain previously observed unresolved transfers; they are not proof that other transfers are absent. For incomplete scans use individual transaction hashes. The buyer view withholds its balance until the scan is complete. No shared database, exchange-rate conversion, mainnet support or automatic resolution of exceptions is provided.
